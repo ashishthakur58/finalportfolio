@@ -57,14 +57,19 @@ if (contactForm) {
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     status.className = 'form-status';
-    status.textContent = 'Sending…';
+    status.textContent = 'Sending… this can take a few seconds.';
     submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
       const response = await fetch(contactForm.action, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: new FormData(contactForm),
+        signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
 
@@ -77,11 +82,18 @@ if (contactForm) {
       }
     } catch (error) {
       status.className = 'form-status err';
-      status.textContent =
-        (error && error.message && error.message !== 'Failed to fetch' ? error.message + ' ' : '') +
-        'Could not send the message. Please email me directly at ashishofficial199@gmail.com.';
+      if (error && error.name === 'AbortError') {
+        status.textContent =
+          'This is taking longer than usual, so your message may still arrive. If you do not hear back, email me at ashishofficial199@gmail.com.';
+      } else {
+        status.textContent =
+          (error && error.message && error.message !== 'Failed to fetch' ? error.message + ' ' : '') +
+          'Could not send the message. Please email me directly at ashishofficial199@gmail.com.';
+      }
     } finally {
+      clearTimeout(timeoutId);
       submitBtn.disabled = false;
+      submitBtn.textContent = 'Send message';
     }
   });
 }
