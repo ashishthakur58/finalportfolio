@@ -1,48 +1,49 @@
 'use strict';
 
+document.getElementById('year').textContent = new Date().getFullYear();
 
+/* mobile nav toggle */
+const navToggleBtn = document.querySelector('[data-nav-toggle-btn]');
+const navbar = document.querySelector('[data-navbar]');
+const navLinks = document.querySelectorAll('[data-nav-link]');
 
-/**
- * navbar toggle
- */
+const closeNav = () => {
+  navbar.classList.remove('active');
+  navToggleBtn.classList.remove('active');
+};
 
-const header = document.querySelector("[data-header]");
-const navToggleBtn = document.querySelector("[data-nav-toggle-btn]");
-
-navToggleBtn.addEventListener("click", function () {
-  header.classList.toggle("nav-active");
-  this.classList.toggle("active");
+navToggleBtn.addEventListener('click', () => {
+  navbar.classList.toggle('active');
+  navToggleBtn.classList.toggle('active');
 });
 
-/**
- * toggle the navbar when click any navbar link
- */
+navLinks.forEach((link) => link.addEventListener('click', closeNav));
 
-const navbarLinks = document.querySelectorAll("[data-nav-link]");
+/* header background on scroll */
+const header = document.querySelector('[data-header]');
+const onScroll = () => {
+  header.classList.toggle('scrolled', window.scrollY > 40);
+};
+document.addEventListener('scroll', onScroll);
+onScroll();
 
-for (let i = 0; i < navbarLinks.length; i++) {
-  navbarLinks[i].addEventListener("click", function () {
-    header.classList.toggle("nav-active");
-    navToggleBtn.classList.toggle("active");
-  });
-}
+/* scroll-spy for nav links */
+const sections = Array.from(navLinks)
+  .map((link) => document.querySelector(link.getAttribute('href')))
+  .filter(Boolean);
 
+const spy = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      const link = document.querySelector(`[data-nav-link][href="#${entry.target.id}"]`);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        navLinks.forEach((l) => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  },
+  { rootMargin: '-45% 0px -50% 0px' }
+);
 
-
-
-
-/**
- * back to top & header
- */
-
-const backTopBtn = document.querySelector("[data-back-to-top]");
-
-window.addEventListener("scroll", function () {
-  if (window.scrollY >= 100) {
-    header.classList.add("active");
-    backTopBtn.classList.add("active");
-  } else {
-    header.classList.remove("active");
-    backTopBtn.classList.remove("active");
-  }
-});
+sections.forEach((section) => spy.observe(section));
