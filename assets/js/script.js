@@ -78,6 +78,7 @@ if (contactForm) {
     } catch (error) {
       status.className = 'form-status err';
       status.textContent =
+        (error && error.message && error.message !== 'Failed to fetch' ? error.message + ' ' : '') +
         'Could not send the message. Please email me directly at ashishofficial199@gmail.com.';
     } finally {
       submitBtn.disabled = false;
