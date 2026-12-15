@@ -47,3 +47,40 @@ const spy = new IntersectionObserver(
 );
 
 sections.forEach((section) => spy.observe(section));
+
+/* contact form: send in the background instead of opening the mail app */
+const contactForm = document.querySelector('[data-contact-form]');
+if (contactForm) {
+  const status = contactForm.querySelector('[data-form-status]');
+  const submitBtn = contactForm.querySelector('.btn-submit');
+
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.className = 'form-status';
+    status.textContent = 'Sending…';
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(contactForm),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (response.ok && result.success !== 'false') {
+        contactForm.reset();
+        status.className = 'form-status ok';
+        status.textContent = 'Thanks — your message was sent. I will get back to you soon.';
+      } else {
+        throw new Error(result.message || 'Request failed');
+      }
+    } catch (error) {
+      status.className = 'form-status err';
+      status.textContent =
+        'Could not send the message. Please email me directly at ashishofficial199@gmail.com.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+}

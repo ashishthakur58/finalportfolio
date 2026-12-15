@@ -1102,3 +1102,23 @@ a.contact-item-link:hover {
 .back-to-top:hover {
   color: var(--wire);
 }
+
+.form-status {
+  font-size: 0.92rem;
+  min-height: 1.4em;
+  color: var(--muted);
+}
+
+.form-status.ok {
+  color: var(--wire);
+}
+
+.form-status.err {
+  color: var(--signal);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
